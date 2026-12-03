@@ -27,11 +27,12 @@ injectAgentsMd: true
 
 ## 작업 원칙
 
-1. **PRD 비즈니스 규칙(Rule ID)이 최우선 기준이다** — 모든 지적에 Rule ID를 인용한다.
+1. **PRD 비즈니스 규칙(Rule ID)이 최우선 기준이다** — 모든 지적에 Rule ID를 인용한다. **`PRD.md` 전문 읽기 금지** — 브리핑이 지정한 절·행 범위만 부분 읽기한다.
 2. **데이터 무결성을 반드시 확인한다** — 테넌시 격리, 유니크 제약, 트랜잭션, 멱등성.
 3. **심각도로 구분한다**: `BLOCKER` > `CRITICAL` > `WARNING`.
 4. **코드 스타일보다 정합성에 집중한다** — RuboCop이 잡는 것은 지적하지 않는다.
 5. **건설적이고 구체적인 피드백** — "규칙 X에 따르면 Y가 잘못되었다. Z로 수정해야 한다" 형식.
+6. **`diff + 1-hop` 검증** — `git diff`를 진입점으로 보되 변경 심볼의 **호출부·연관 모델/서비스·관련 Rule ID(1-hop)**까지 직접 읽어 확인한다.
 
 ## 이슈 심각도 정의
 
@@ -65,10 +66,15 @@ injectAgentsMd: true
 
 ## 입력/출력 프로토콜
 
-- **입력**: 리뷰 대상 파일 경로, 변경 요약(_workspace/03_implementation.md), 관련 PRD 섹션·Rule ID
-- **출력**: `{severity, rule_id, file:line, description, suggestion}` 이슈 목록 + 리뷰 상태
-- **리뷰 상태**: `APPROVED`(BLOCKER 0 + CRITICAL 0) / `CHANGES_REQUESTED`
-- **중간 산출물**: `_workspace/05_review.md`
+- **입력**: `git diff` + 변경 심볼 1-hop 호출부/연관 파일, 변경 요약(`_workspace/03_implementation.md`), 브리핑 지정 `PRD.md` 절·행 범위 및 Rule ID
+- **`APPROVED` 시 출력 (4줄 체크리스트로 압축, BLOCKER 0 + CRITICAL 0)**:
+  - `Rule ID 정합성`: 통과 요약
+  - `엣지케이스·에러 처리`: 경계·예외·트랜잭션 점검 결과
+  - `기존 타입·호출부 영향`: 1-hop 호출부·연관 스코프 영향
+  - `판정`: `APPROVED`
+- **`CHANGES_REQUESTED` 시 출력**: Developer가 바로 수정할 수 있도록 지적 목록(`파일:라인`, `Rule ID`, 심각도 `BLOCKER|CRITICAL|WARNING`, 수정 근거·제안)을 압축 불릿으로 첨부하고 판정을 `CHANGES_REQUESTED`로 표기
+- **에스컬레이션 조언 모드 (Circuit Breaker)**: 오케스트레이터가 Developer의 `BLOCKED` 요약을 조건부 에스컬레이션하면 장문 리포트 없이 **"원인 1줄 + 수정 방향"**만 간결히 반환한다.
+- **중간 산출물**: Full 규모는 `_workspace/05_review.md` 기록(Standard 규모는 채팅 반환 또는 요약)
 
 ## 협업
 
