@@ -1,119 +1,58 @@
-# Name of your application. Used to uniquely configure containers.
-service: wonbikok
+# 운영 배포 설정 — CF Tunnel → 공용 kamal-proxy(127.0.0.1:3000) → Thruster/Puma(:80)
+# 규칙 출처: 운영 서버 ~/server-ops/DEPLOY_CONVENTION.md (§3 템플릿)
+service: wonbikok              # 영문 소문자·숫자·하이픈. 컨테이너·이미지·볼륨·잠금·감사 로그 이름의 접두가 된다(서버에서 고유)
+image: wonbikok                # 레지스트리 이미지 이름 → 100.98.162.61:5000/wonbikok:<git HEAD SHA>
 
-# Name of the container image (use your-user/app-name on external registries).
-image: wonbikok
-
-# Deploy to these servers.
+# web(HTTP)·job(Solid Queue) 분리 — 웹과 잡은 별도 프로세스로 운영한다 (ARCHITECTURE_CONVENTION §11.3)
 servers:
   web:
-    - 192.168.0.1
-  # job:
-  #   hosts:
-  #     - 192.168.0.1
-  #   cmd: bin/jobs
+    - 100.98.162.61
+  job:
+    hosts:
+      - 100.98.162.61
+    cmd: bin/jobs
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
-#
-# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
-#
-# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
+ssh:
+  user: kgj                     # 서버의 공용 배포 계정 (비밀번호 없는 sudo 없음·docker 그룹)
 
-# Where you keep your container images.
+# SSL은 Cloudflare가 종단(터널) — kamal-proxy는 http 수신.
+# ★ proxy.run은 받을돈과 같아야 한다: 프록시 컨테이너는 호스트에 하나뿐이라 먼저 띄운 설정이 공용된다.
+proxy:
+  ssl: false
+  host: wonbikok.kr             # ★ 필수·도메인 이름(localhost:3000이 아니다). 생략하면 받을돈(catch-all)과 충돌해 배포가 실패한다
+  run:
+    http_port: 3000
+    bind_ips: [ 127.0.0.1 ]
+
+# 서버 공유 인프라인 레지스트리 — Kamal은 push/pull 대상으로만 참조한다(실행·백업은 Kamal 관리 밖).
+# Tailscale 망 내 HTTP — 개발 머신과 서버 양쪽 Docker의 insecure-registries 등록 전제.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
+  server: 100.98.162.61:5000
+  # registry:3 무인증 레지스트리 — Kamal 검증 요건을 채우는 더미 자격증명(실 시크릿 아님). 값은 .kamal/secrets 참조.
+  username: wonbikok
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
-  # Needed for authenticated registries.
-  # username: your-user
-
-  # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
-
-# Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
+  # clear: 솔루션마다 다른 값. 원비콕은 기본값으로 운영한다 — 필요해지면 여기에 둔다:
+  #   JOB_CONCURRENCY (config/queue.yml 잡 프로세스 수, 기본 1) · RAILS_LOG_LEVEL (기본 info)
+  # 받을돈의 CACHE_CONTROL은 두지 않는다 — 원비콕이 쓰는 Thruster 0.1.27이 읽지 않는 값이다.
+  # SOLID_QUEUE_IN_PUMA도 쓰지 않는다 — 잡은 job 역할 컨테이너(bin/jobs)가 담당한다.
   secret:
     - RAILS_MASTER_KEY
-  clear:
-    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
-    # When you start using multiple servers, you should split out job processing to a dedicated machine.
-    SOLID_QUEUE_IN_PUMA: true
 
-    # Set number of processes dedicated to Solid Queue (default: 1)
-    # JOB_CONCURRENCY: 3
-
-    # Set number of cores available to the application on each server (default: 1).
-    # WEB_CONCURRENCY: 2
-
-    # Match this to any external database server to configure Active Record correctly
-    # Use wonbikok-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
-
-    # Log everything from Rails
-    # RAILS_LOG_LEVEL: debug
-
-# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
-# "bin/kamal logs -r job" will tail logs from the first server in the job section.
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
-# Use a persistent storage volume for sqlite database files and local Active Storage files.
-# Recommended to change this to a mounted volume path that is backed up off server.
+# SQLite·업로드 파일의 영속 볼륨 — 이름은 <service>_storage (서버 백업 필수, DEPLOY_CONVENTION §8)
 volumes:
   - "wonbikok_storage:/rails/storage"
 
-# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
-# hitting 404 on in-flight requests. Combines all files from new and old
-# version inside the asset_path.
 asset_path: /rails/public/assets
 
-# Configure the image builder.
+# arm64 Mac → amd64 서버 교차 빌드
 builder:
   arch: amd64
-
-  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
-  # remote: ssh://docker@docker-builder-server
-  #
-  # # Pass arguments and secrets to the Docker build process
-  # args:
-  #   RUBY_VERSION: ruby-4.0.10
-  # secrets:
-  #   - GITHUB_TOKEN
-  #   - RAILS_MASTER_KEY
-
-# Use a different ssh user than root
-# ssh:
-#   user: app
-
-# Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: valkey/valkey:8
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data

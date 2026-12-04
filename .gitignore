@@ -33,8 +33,9 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
-# Ignore Kamal secrets.
-/.kamal/secrets
+# `.kamal/secrets` is tracked on purpose (운영 서버 DEPLOY_CONVENTION §2): it only declares
+# secret *sources* (config/master.key via command substitution) and a dummy registry credential.
+# Never put secret values in it — and keep the key files above ignored.
 
 # Ignore SQLite databases.
 /db/*.sqlite3*
