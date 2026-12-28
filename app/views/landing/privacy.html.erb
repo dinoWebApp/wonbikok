@@ -1,0 +1,117 @@
+<%# 개인정보처리방침 — PRD 14장(TEN·암호화·마스킹)·18장(보유기간·내보내기·파기)·F5~F8 위탁 구성 기준.
+    실제 구현된 수집·처리 체계만 기술한다. 유료화 시 결제 정보 관련 항목을 갱신한다 %>
+<div class="mx-auto w-full max-w-3xl px-4 py-10 md:py-14">
+  <h1 class="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">개인정보처리방침</h1>
+  <p class="mt-2 text-sm text-muted">시행일 2026-12-28 · 버전 1.0</p>
+
+  <p class="mt-6 text-[15px] leading-relaxed text-ink">
+    벨로루프(대표 김건준, 이하 "회사")는 "원비콕" 서비스를 제공하며 개인정보보호법 등 관계 법령을 준수합니다. 본 방침은 서비스가 처리하는 개인정보의 항목·목적·보유기간과 이용자의 권리를 안내합니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">1. 수집·이용하는 개인정보</h2>
+  <table class="mt-4 w-full border-collapse text-sm">
+    <thead>
+      <tr>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">구분</th>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">항목</th>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">목적</th>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">보유기간</th>
+      </tr>
+    </thead>
+    <tbody class="text-muted">
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">원장(회원)</td>
+        <td class="border-b border-line p-2 align-top">휴대폰번호(암호화 저장), 비밀번호(일방향 해시), 교습소 사업자 정보(상호·사업자등록번호·주소)</td>
+        <td class="border-b border-line p-2 align-top">회원 식별·인증, 서비스 제공</td>
+        <td class="border-b border-line p-2 align-top">탈퇴 시까지</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">학생·학부모</td>
+        <td class="border-b border-line p-2 align-top">학생 이름, 학부모 이름·휴대폰번호(암호화 저장·화면 마스킹), 청구·수납 내역, 현금영수증 발행 정보(소득공제용 휴대폰번호 또는 지급증명용 사업자등록번호 포함)</td>
+        <td class="border-b border-line p-2 align-top">원비 청구·수납 관리, 납부 안내 발송, 현금영수증 발행</td>
+        <td class="border-b border-line p-2 align-top">서비스 해지 시까지(현금영수증 발행 이력은 5년)</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">파일럿 신청</td>
+        <td class="border-b border-line p-2 align-top">신청 시 입력한 이름·연락처 등</td>
+        <td class="border-b border-line p-2 align-top">파일럿 모집·안내</td>
+        <td class="border-b border-line p-2 align-top">모집 목적 달성 시까지</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">접속 기록</td>
+        <td class="border-b border-line p-2 align-top">IP 주소, 접속 일시, 관리자 조치 이력(사유·처리 결과 포함)</td>
+        <td class="border-b border-line p-2 align-top">부정 이용 방지, 서비스 안정성, 감사 추적</td>
+        <td class="border-b border-line p-2 align-top">조치 이력은 영구 보존, 그 외 일정 기간</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    회사는 주민등록번호를 수집하지 않습니다. 현금영수증 소득공제용은 휴대폰번호, 지급증명용은 사업자등록번호만을 받습니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">2. 개인정보의 암호화·보호 조치</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
+    <li>휴대폰번호 등 식별 정보는 암호화하여 저장하고, 화면에는 마스킹하여 표시합니다.</li>
+    <li>비밀번호는 일방향 해시로 저장합니다.</li>
+    <li>교습소(테넌트) 단위로 데이터가 격리되어 다른 교습소가 서로의 데이터에 접근할 수 없습니다.</li>
+    <li>개인정보 열람 등 관리자의 조치는 사유와 함께 이력으로 영구 보존됩니다.</li>
+  </ul>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">3. 처리 위탁</h2>
+  <table class="mt-4 w-full border-collapse text-sm">
+    <thead>
+      <tr>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">수탁사</th>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">위탁 업무</th>
+        <th class="border-b border-line p-2 text-left font-semibold text-ink">제공 정보</th>
+      </tr>
+    </thead>
+    <tbody class="text-muted">
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">솔라피</td>
+        <td class="border-b border-line p-2 align-top">알림톡·SMS/LMS 발송</td>
+        <td class="border-b border-line p-2 align-top">수신자 휴대폰번호, 발송 메시지 내용</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">바로빌</td>
+        <td class="border-b border-line p-2 align-top">현금영수증 발급·취소(발급대행)</td>
+        <td class="border-b border-line p-2 align-top">발행에 필요한 소득자 정보(신분확인번호·지급액 등)</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">포트원</td>
+        <td class="border-b border-line p-2 align-top">구독 결제(유료 결제 개시 시)</td>
+        <td class="border-b border-line p-2 align-top">카드 정보는 포트원이 직접 처리하며, 회사는 결제 식별자만 보관</td>
+      </tr>
+      <tr>
+        <td class="border-b border-line p-2 align-top text-ink">Cloudflare</td>
+        <td class="border-b border-line p-2 align-top">웹 트래픽 전송·보호</td>
+        <td class="border-b border-line p-2 align-top">접속 트래픽</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">4. 개인정보의 파기</h2>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    보유기간이 끝나거나 처리 목적이 달성되면 해당 개인정보를 지체 없이 파기합니다. 서비스 해지 시 이용자 요청에 따라 전체 데이터를 내보내기로 제공한 뒤 파기하며, 백업본도 보유 기간 경과 후 순차 삭제합니다. 현금영수증 발행 이력은 세무 증빙 대응을 위해 5년 보관합니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">5. 쿠키의 운용</h2>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    서비스는 로그인 상태 유지에 필요한 필수 쿠키만 사용하며, 광고·행태 추적용 쿠키는 사용하지 않습니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">6. 이용자의 권리</h2>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    이용자와 학부모는 자신의 개인정보에 대해 열람·정정·삭제·처리정지를 요구할 수 있습니다. 아래 문의처로 요청하면 회사는 본인 확인 후 지체 없이 조치합니다. 원장은 서비스 내에서 학부모 데이터를 직접 조회·수정·삭제할 수 있고, 해지 시 전체 데이터 내보내기를 제공받습니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">7. 방침의 변경</h2>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    본 방침을 변경할 때는 시행일과 변경 내용을 서비스 공지와 알림톡으로 고지합니다. 변경 전 버전은 버전별로 보관됩니다.
+  </p>
+
+  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">8. 문의처</h2>
+  <p class="mt-3 text-[15px] leading-relaxed text-ink">
+    개인정보 보호 담당: 벨로루프 ㅣ wonbikok@veloloop.kr ㅣ 070-8064-0120
+  </p>
+</div>

@@ -74,6 +74,13 @@
           <%= mail_to t("landing.footer.contact_email"), t("landing.footer.contact_email"),
                 class: "min-h-11 inline-flex items-center font-semibold text-brand-700 underline underline-offset-2" %>
         </p>
+        <%# 법정 고지 문서 링크 — PRD 13.8: 개인정보처리방침·이용약관·환불·해지 정책 %>
+        <nav class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-ink" aria-label="<%= t("landing.footer.legal_links_aria") %>">
+          <%= link_to t("landing.footer.terms_link"), terms_path, class: "hover:text-brand-700" %>
+          <%= link_to t("landing.footer.privacy_link"), privacy_path, class: "hover:text-brand-700" %>
+          <%= link_to t("landing.footer.refund_link"), refund_path, class: "hover:text-brand-700" %>
+        </nav>
+
         <p class="mt-6 text-xs text-muted"><%= t("landing.footer.copyright") %></p>
         <%# 사업자 정보 — 카카오톡 채널 심사(사업자-채널 연관성 확인)는 홈페이지 푸터 사업자 정보를 본다 (PRD 13.8: 실제 등록 값만) %>
         <div class="mt-4 border-t border-line pt-4">

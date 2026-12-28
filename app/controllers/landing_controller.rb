@@ -10,4 +10,11 @@ class LandingController < ApplicationController
     redirect_to dashboard_path, status: :see_other if authenticated?
     @beta_application = BetaApplication.new
   end
+
+  # 법정 고지 문서 — 비인증 공개 (PRD 13.8·18장: 출시 전 준비)
+  def terms; end
+
+  def privacy; end
+
+  def refund; end
 end

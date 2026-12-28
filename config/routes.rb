@@ -4,6 +4,11 @@ Rails.application.routes.draw do
   # 랜딩 (루트) — 비인증 렌더, 인증 원장은 /dashboard 리다이렉트 (PRD 13장, 2026-11-04 확정)
   root "landing#show"
 
+  # 법정 고지 문서 — 비인증 공개, 푸터에서 링크 (PRD 13.8·18장: 출시 전 준비)
+  get "terms", to: "landing#terms", as: :terms
+  get "privacy", to: "landing#privacy", as: :privacy
+  get "refund", to: "landing#refund", as: :refund
+
   # 베타(파일럿) 신청 — 랜딩 공개 폼 (PRD 13.6)
   resources :beta_applications, only: %i[new create] do
     collection do
