@@ -4,11 +4,16 @@
     <%# 랜딩 전용 레이아웃 — 앱 셸(application.html.erb)과 분리: 하단탭 없음, 랜딩 전용 헤더·푸터 (PRD 13장) %>
     <title><%= t("landing.meta.title") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <%# SEO 메타 (PRD 13.7) — og:url·og:image 등 도메인·에셋 의존 항목은 실제 확정 후 추가 %>
+    <%# SEO 메타 (PRD 13.7) — 도메인 확정(wonbikok.kr, 2026-12-04)에 따라 og:url·og:image 추가.
+        og:image는 public/og-image.png(1200×630, 테마 토큰 락업)를 절대 URL로 지정 %>
     <meta name="description" content="<%= t("landing.meta.description") %>">
     <meta property="og:title" content="<%= t("landing.meta.og_title") %>">
     <meta property="og:description" content="<%= t("landing.meta.og_description") %>">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://wonbikok.kr/">
+    <meta property="og:image" content="https://wonbikok.kr/og-image.png">
+    <meta property="og:site_name" content="<%= t("app_name") %>">
+    <meta name="twitter:card" content="summary_large_image">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -37,9 +42,9 @@
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
         <%= link_to "/", class: "-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2", "aria-label": t("app_name") do %>
           <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C" opacity="0.16"/>
-            <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C"/>
-            <circle cx="12" cy="10.5" r="2.6" fill="#FFFFFF"/>
+            <%# 브랜드 마크 — icon.svg 핀+체크 지오메트리의 24×24 환산(public/preview.png 브랜드 시트와 통일) %>
+            <path d="M12 20.19L16.94 12.96A5.98 5.98 0 1 0 7.06 12.96Z" fill="#EA580C" stroke="#EA580C" stroke-width="1.16" stroke-linejoin="round"/>
+            <path d="M9.38 9.8L11.27 11.58L14.73 7.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="text-lg font-extrabold tracking-tight text-ink"><%= t("app_name") %></span>
         <% end %>
@@ -57,9 +62,9 @@
       <div class="mx-auto max-w-6xl px-4 py-10 md:py-12">
         <div class="flex items-center gap-1.5">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C" opacity="0.16"/>
-            <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C"/>
-            <circle cx="12" cy="10.5" r="2.6" fill="#FFFFFF"/>
+            <%# 브랜드 마크 — 헤더와 동일 지오메트리 %>
+            <path d="M12 20.19L16.94 12.96A5.98 5.98 0 1 0 7.06 12.96Z" fill="#EA580C" stroke="#EA580C" stroke-width="1.16" stroke-linejoin="round"/>
+            <path d="M9.38 9.8L11.27 11.58L14.73 7.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="text-base font-extrabold tracking-tight text-ink"><%= t("app_name") %></span>
         </div>

@@ -2,9 +2,9 @@
   <%# 로고 — '콕' 핀 모티프 (PRD 16.0) %>
   <div class="mb-8 flex flex-col items-center text-center">
     <svg class="h-12 w-12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C" opacity="0.16"/>
-      <path d="M12 21.5s-7.5-5.6-7.5-11a7.5 7.5 0 1 1 15 0c0 5.4-7.5 11-7.5 11z" fill="#EA580C"/>
-      <circle cx="12" cy="10.5" r="2.6" fill="#FFFFFF"/>
+      <%# 브랜드 마크 — icon.svg 핀+체크 지오메트리의 24×24 환산(public/preview.png 브랜드 시트와 통일) %>
+      <path d="M12 20.19L16.94 12.96A5.98 5.98 0 1 0 7.06 12.96Z" fill="#EA580C" stroke="#EA580C" stroke-width="1.16" stroke-linejoin="round"/>
+      <path d="M9.38 9.8L11.27 11.58L14.73 7.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-ink"><%= t("session.new.title") %></h1>
     <p class="mt-1 text-sm text-muted"><%= t("tagline") %></p>
