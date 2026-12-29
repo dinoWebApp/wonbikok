@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000001) do
   create_table "admin_users", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest", null: false
@@ -137,6 +137,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_000001) do
     t.index ["student_id"], name: "index_invoices_on_student_id"
     t.index ["tenant_id", "target_month", "status"], name: "index_invoices_on_tenant_id_and_target_month_and_status"
     t.index ["tenant_id"], name: "index_invoices_on_tenant_id"
+  end
+
+  create_table "legal_document_versions", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "version", null: false
+    t.date "effective_on", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind", "version"], name: "index_legal_document_versions_on_kind_and_version", unique: true
   end
 
   create_table "message_logs", force: :cascade do |t|

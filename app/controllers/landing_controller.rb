@@ -12,9 +12,16 @@ class LandingController < ApplicationController
   end
 
   # 법정 고지 문서 — 비인증 공개 (PRD 13.8·18장: 출시 전 준비)
-  def terms; end
+  # A9 일부: 모델 기반 버전 관리 — 레코드가 없으면(nil) 뷰가 기존 정적 본문으로 폴백
+  def terms
+    @legal_document = LegalDocumentVersion.latest_for("terms")
+  end
 
-  def privacy; end
+  def privacy
+    @legal_document = LegalDocumentVersion.latest_for("privacy")
+  end
 
-  def refund; end
+  def refund
+    @legal_document = LegalDocumentVersion.latest_for("refund")
+  end
 end

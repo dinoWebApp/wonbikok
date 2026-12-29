@@ -1,75 +1,84 @@
-<%# 이용약관 — PRD 13.8·11장 기준. 법률 검토 전 최소 범위로 작성하며, 유료화 시점에 전문 검토 후 갱신한다 %>
-<div class="mx-auto w-full max-w-3xl px-4 py-10 md:py-14">
-  <h1 class="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">이용약관</h1>
-  <p class="mt-2 text-sm text-muted">시행일 2026-12-28 · 버전 1.0</p>
+<%# 이용약관 — PRD 13.8·11장 기준. A9 일부: 모델 기반 버전 관리 — 레코드가 없으면 기존 정적 본문으로 폴백(회귀 방지) %>
+<% if @legal_document %>
+  <%# content는 운영자(Admin 콘솔) 전용 입력 — html_safe 대신 태그 화이트리스트 sanitize로 완화(brakeman XSS 경고 제거, LegalDocumentsHelper) %>
+  <div class="mx-auto w-full max-w-3xl px-4 py-10 md:py-14">
+    <h1 class="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">이용약관</h1>
+    <p class="mt-2 text-sm text-muted">시행일 <%= @legal_document.effective_on.strftime("%Y-%m-%d") %> · 버전 <%= @legal_document.version %></p>
+    <%= render_legal_document_content(@legal_document.content) %>
+  </div>
+<% else %>
+  <div class="mx-auto w-full max-w-3xl px-4 py-10 md:py-14">
+    <h1 class="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">이용약관</h1>
+    <p class="mt-2 text-sm text-muted">시행일 2026-12-28 · 버전 1.0</p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제1조 (목적)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    이 약관은 "원비콕" 서비스(이하 "서비스")를 이용하는 교습소·공부방 운영자(원장, 이하 "이용자")와 서비스 제공자인 벨로루프(이하 "회사") 간의 서비스 이용 조건과 절차, 양측의 권리·의무를 정합니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제1조 (목적)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      이 약관은 "원비콕" 서비스(이하 "서비스")를 이용하는 교습소·공부방 운영자(원장, 이하 "이용자")와 서비스 제공자인 벨로루프(이하 "회사") 간의 서비스 이용 조건과 절차, 양측의 권리·의무를 정합니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제2조 (정의)</h2>
-  <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
-    <li>"서비스": 회사가 제공하는 원비 납부 안내·입금 확인·현금영수증 발행 자동화 도구 "원비콕"</li>
-    <li>"이용자": 서비스에 회원가입하여 운영하는 교습소·공부방(이하 "교습소")의 원장</li>
-    <li>"테넌트": 이용자가 서비스에서 관리하는 자신의 교습소 단위 공간. 테넌트 단위로 데이터가 격리됩니다.</li>
-  </ul>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제2조 (정의)</h2>
+    <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
+      <li>"서비스": 회사가 제공하는 원비 납부 안내·입금 확인·현금영수증 발행 자동화 도구 "원비콕"</li>
+      <li>"이용자": 서비스에 회원가입하여 운영하는 교습소·공부방(이하 "교습소")의 원장</li>
+      <li>"테넌트": 이용자가 서비스에서 관리하는 자신의 교습소 단위 공간. 테넌트 단위로 데이터가 격리됩니다.</li>
+    </ul>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제3조 (약관의 효력과 변경)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    이 약관은 서비스 화면에 게시하여 효력이 발생합니다. 회사는 약관을 변경할 수 있으며, 변경 시 적용일과 변경 사유를 서비스 공지와 알림톡으로 미리 고지합니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제3조 (약관의 효력과 변경)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      이 약관은 서비스 화면에 게시하여 효력이 발생합니다. 회사는 약관을 변경할 수 있으며, 변경 시 적용일과 변경 사유를 서비스 공지와 알림톡으로 미리 고지합니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제4조 (이용 계약의 체결)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    이용자는 휴대폰번호 인증을 통해 가입하고, 교습소의 사업자 정보(상호·사업자등록번호·주소)를 입력하여 이용 계약을 체결합니다. 가입 즉시 30일 무료 체험이 시작됩니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제4조 (이용 계약의 체결)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      이용자는 휴대폰번호 인증을 통해 가입하고, 교습소의 사업자 정보(상호·사업자등록번호·주소)를 입력하여 이용 계약을 체결합니다. 가입 즉시 30일 무료 체험이 시작됩니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제5조 (서비스의 내용)</h2>
-  <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
-    <li>월간 원비 청구서 생성 및 학부모 납부 안내(알림톡, 실패 시 SMS·LMS 대체발송)</li>
-    <li>학부모용 비로그인 청구 확인 링크 제공</li>
-    <li>입금 확인 및 미납·완납 관리, 리마인더 발송</li>
-    <li>현금영수증 발급·취소(발급대행사 연동)</li>
-    <li>마감 현황 대시보드</li>
-  </ul>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제5조 (서비스의 내용)</h2>
+    <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
+      <li>월간 원비 청구서 생성 및 학부모 납부 안내(알림톡, 실패 시 SMS·LMS 대체발송)</li>
+      <li>학부모용 비로그인 청구 확인 링크 제공</li>
+      <li>입금 확인 및 미납·완납 관리, 리마인더 발송</li>
+      <li>현금영수증 발급·취소(발급대행사 연동)</li>
+      <li>마감 현황 대시보드</li>
+    </ul>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제6조 (무료체험과 요금)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    서비스는 가입일부터 30일간 무료로 이용할 수 있습니다. 플랜과 요금은 서비스 내 요금 안내에 따르며, 유료 결제 개시 시점과 요금은 사전 고지 후 적용됩니다. 현재는 파일럿 기간으로 무료 운영 중입니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제6조 (무료체험과 요금)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      서비스는 가입일부터 30일간 무료로 이용할 수 있습니다. 플랜과 요금은 서비스 내 요금 안내에 따르며, 유료 결제 개시 시점과 요금은 사전 고지 후 적용됩니다. 현재는 파일럿 기간으로 무료 운영 중입니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제7조 (이용자의 의무)</h2>
-  <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
-    <li>자신의 교습소에 관한 실제 정보만 입력합니다.</li>
-    <li>학생·학부모 개인정보를 서비스에 입력·발송에 이용할 수 있는 적법한 처리 근거(안내 목적 고지·동의 등)를 이용자가 확보해야 합니다.</li>
-    <li>타인의 계정·정보를 무단으로 이용하거나 서비스의 안정적 운영을 방해해서는 안 됩니다.</li>
-  </ul>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제7조 (이용자의 의무)</h2>
+    <ul class="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed text-ink">
+      <li>자신의 교습소에 관한 실제 정보만 입력합니다.</li>
+      <li>학생·학부모 개인정보를 서비스에 입력·발송에 이용할 수 있는 적법한 처리 근거(안내 목적 고지·동의 등)를 이용자가 확보해야 합니다.</li>
+      <li>타인의 계정·정보를 무단으로 이용하거나 서비스의 안정적 운영을 방해해서는 안 됩니다.</li>
+    </ul>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제8조 (이용자 데이터)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    테넌트에 입력한 데이터(원생·청구·수납·현금영수증 정보)는 이용자의 것입니다. 회사는 서비스 제공 목적 외에 사용하지 않습니다. 해지 시 이용자 요청에 따라 전체 데이터를 내보내기로 제공한 뒤 파기합니다(현금영수증 발행 이력은 세무 증빙 대응을 위해 5년 보관).
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제8조 (이용자 데이터)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      테넌트에 입력한 데이터(원생·청구·수납·현금영수증 정보)는 이용자의 것입니다. 회사는 서비스 제공 목적 외에 사용하지 않습니다. 해지 시 이용자 요청에 따라 전체 데이터를 내보내기로 제공한 뒤 파기합니다(현금영수증 발행 이력은 세무 증빙 대응을 위해 5년 보관).
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제9조 (서비스의 변경·중단)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    회사는 서비스의 전부 또는 일부를 변경·중단할 수 있으며, 중대한 변경·중단은 사전에 고지합니다. 다만 천재지변 등 부득이한 경우는 사후에 고지할 수 있습니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제9조 (서비스의 변경·중단)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      회사는 서비스의 전부 또는 일부를 변경·중단할 수 있으며, 중대한 변경·중단은 사전에 고지합니다. 다만 천재지변 등 부득이한 경우는 사후에 고지할 수 있습니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제10조 (책임의 한계)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    회사는 서비스 제공에 합리적인 노력을 다합니다. 발행 불능·결제 오류 등 회사 귀책 사유가 발생한 경우 환불·해지 정책에 따라 구제합니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제10조 (책임의 한계)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      회사는 서비스 제공에 합리적인 노력을 다합니다. 발행 불능·결제 오류 등 회사 귀책 사유가 발생한 경우 환불·해지 정책에 따라 구제합니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제11조 (계약의 해지)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    이용자는 언제든 서비스를 해지할 수 있습니다. 해지 절차와 데이터 처리는 환불·해지 정책과 개인정보처리방침을 따릅니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제11조 (계약의 해지)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      이용자는 언제든 서비스를 해지할 수 있습니다. 해지 절차와 데이터 처리는 환불·해지 정책과 개인정보처리방침을 따릅니다.
+    </p>
 
-  <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제12조 (준거법과 분쟁)</h2>
-  <p class="mt-3 text-[15px] leading-relaxed text-ink">
-    이 약관에 정하지 않은 사항은 관계 법령과 일반 상관례를 따릅니다. 서비스 이용과 관련한 분쟁은 전자상거래 등 관계 법령이 정하는 바에 따라 해결합니다.
-  </p>
+    <h2 class="mt-10 border-t border-line pt-6 text-lg font-bold text-ink">제12조 (준거법과 분쟁)</h2>
+    <p class="mt-3 text-[15px] leading-relaxed text-ink">
+      이 약관에 정하지 않은 사항은 관계 법령과 일반 상관례를 따릅니다. 서비스 이용과 관련한 분쟁은 전자상거래 등 관계 법령이 정하는 바에 따라 해결합니다.
+    </p>
 
-  <p class="mt-10 text-xs text-muted">문의: wonbikok@veloloop.kr ㅣ 070-8064-0120</p>
-</div>
+    <p class="mt-10 text-xs text-muted">문의: wonbikok@veloloop.kr ㅣ 070-8064-0120</p>
+  </div>
+<% end %>

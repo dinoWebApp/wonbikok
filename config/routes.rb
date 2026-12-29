@@ -128,6 +128,14 @@ Rails.application.routes.draw do
         post :mark_paid # 수수료 지급 확정(pending → paid) — ledger_id 쿼리 파라미터·사유 필수
       end
     end
+
+    # 현금영수증 발행 관리 (W4 A5 — 발행 대장·실패 모니터링·수동 조치)
+    resources :cash_receipts, only: %i[index show] do
+      member do
+        post :retry   # 실패 건 재시도 — CR-004 상태 조회 선행·사유 필수(ADM-001)
+        post :reissue # 수동 재발행(서버 장애 복구) — 사유 필수(ADM-001)
+      end
+    end
   end
 
   # 영업 직원 대시보드 (F10 — 관리자·원장과 분리된 제3 인증 체계, REF-005 스코프 격리)

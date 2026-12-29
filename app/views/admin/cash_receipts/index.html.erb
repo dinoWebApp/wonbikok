@@ -1,0 +1,90 @@
+<% content_for :title, t("admin.cash_receipts.index.title") %>
+
+<%# 상태 배지 톤(admin 패턴 준용) — 성공=brand, 실패=red, 취소=canvas, 처리중=yellow %>
+<% receipt_state_badge_class = {
+     "needs_info" => "rounded-full bg-yellow-50 px-2 py-0.5 text-xs font-semibold text-yellow-700",
+     "pending" => "rounded-full bg-yellow-50 px-2 py-0.5 text-xs font-semibold text-yellow-700",
+     "processing" => "rounded-full bg-yellow-50 px-2 py-0.5 text-xs font-semibold text-yellow-700",
+     "issued" => "rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700",
+     "failed" => "rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700",
+     "cancel_pending" => "rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold text-muted",
+     "cancelled" => "rounded-full bg-canvas px-2 py-0.5 text-xs font-semibold text-muted"
+   } %>
+<% state_filters = Admin::CashReceiptsController::STATE_FILTERS %>
+
+<div class="flex flex-wrap items-baseline justify-between gap-2">
+  <h1 class="text-xl font-extrabold tracking-tight"><%= t("admin.cash_receipts.index.title") %></h1>
+  <p class="text-xs text-muted"><%= t("admin.cash_receipts.index.scope_notice") %></p>
+</div>
+
+<%# 당월 집계(CR-003: issued만 집계) + 실패 모니터링 %>
+<div class="mt-4 grid gap-3 sm:grid-cols-3">
+  <div class="rounded-xl border border-line bg-surface p-4">
+    <p class="text-xs font-semibold text-muted"><%= t("admin.cash_receipts.index.month_count") %></p>
+    <p class="mt-1 text-2xl font-extrabold"><%= number_with_delimiter(@month_count) %><span class="text-sm font-semibold text-muted"><%= t("admin.cash_receipts.index.unit_count") %></span></p>
+  </div>
+  <div class="rounded-xl border border-line bg-surface p-4">
+    <p class="text-xs font-semibold text-muted"><%= t("admin.cash_receipts.index.month_amount") %></p>
+    <p class="mt-1 text-2xl font-extrabold"><%= number_with_delimiter(@month_amount) %><span class="text-sm font-semibold text-muted">원</span></p>
+  </div>
+  <div class="rounded-xl border border-line bg-surface p-4">
+    <p class="text-xs font-semibold text-muted"><%= t("admin.cash_receipts.index.failed_count") %></p>
+    <p class="mt-1 text-2xl font-extrabold <%= @failed_count.positive? ? "text-red-600" : "" %>"><%= number_with_delimiter(@failed_count) %><span class="text-sm font-semibold text-muted"><%= t("admin.cash_receipts.index.unit_count") %></span></p>
+  </div>
+</div>
+
+<%# 상태·테넌트 필터 %>
+<%= form_with url: admin_cash_receipts_path, method: :get, class: "mt-4 flex flex-wrap items-center gap-2" do |form| %>
+  <%= form.label :state, t("admin.cash_receipts.index.filter_state"), class: "text-xs font-semibold text-muted" %>
+  <%= form.select :state,
+        options_for_select(state_filters.map { |key| [ key == "all" ? t("admin.cash_receipts.index.filter_all") : t("admin.cash_receipts.states.#{key}"), key ] }, @selected_state),
+        {}, class: "rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-brand-500 focus:outline-none" %>
+  <%= form.label :tenant_id, t("admin.cash_receipts.index.filter_tenant"), class: "text-xs font-semibold text-muted" %>
+  <%= form.collection_select :tenant_id, @tenants, :id, :name,
+        { include_blank: t("admin.cash_receipts.index.filter_all_tenants"), selected: @selected_tenant_id },
+        class: "rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-brand-500 focus:outline-none" %>
+  <%= form.submit t("admin.cash_receipts.index.filter_apply"),
+        class: "rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700" %>
+<% end %>
+
+<% if @receipts.empty? %>
+  <div class="mt-8 rounded-xl border border-line bg-surface p-10 text-center">
+    <p class="text-sm font-semibold text-muted"><%= t("admin.cash_receipts.index.empty") %></p>
+  </div>
+<% else %>
+  <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
+    <table class="w-full min-w-[56rem] text-sm">
+      <thead>
+        <tr class="border-b border-line text-left text-xs font-semibold text-muted">
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_id") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_tenant") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_mgt_key") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_issue_type") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_amount") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_state") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_retry") %></th>
+          <th class="px-4 py-2.5"><%= t("admin.cash_receipts.index.col_created") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @receipts.each do |receipt| %>
+          <tr class="border-b border-line last:border-b-0 hover:bg-canvas">
+            <td class="px-4 py-2.5 font-mono text-xs text-muted">
+              <%= link_to receipt.id, admin_cash_receipt_path(receipt), class: "text-brand-700 hover:underline" %>
+            </td>
+            <td class="px-4 py-2.5"><%= receipt.tenant.name %></td>
+            <td class="px-4 py-2.5 font-mono text-xs"><%= receipt.mgt_key %></td>
+            <td class="px-4 py-2.5"><%= t("admin.cash_receipts.issue_types.#{receipt.issue_type}") %></td>
+            <td class="px-4 py-2.5 text-right"><%= number_with_delimiter(receipt.amount) %>원</td>
+            <td class="px-4 py-2.5">
+              <span class="<%= receipt_state_badge_class.fetch(receipt.state, receipt_state_badge_class["pending"]) %>"><%= t("admin.cash_receipts.states.#{receipt.state}") %></span>
+            </td>
+            <td class="px-4 py-2.5 text-center"><%= receipt.retry_count %></td>
+            <td class="px-4 py-2.5 text-muted"><%= l(receipt.created_at, format: :short) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-2 text-xs text-muted"><%= t("admin.cash_receipts.index.limit_notice", limit: Admin::CashReceiptsController::INDEX_LIMIT) %></p>
+<% end %>

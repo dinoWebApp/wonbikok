@@ -41,8 +41,14 @@ module Authentication
     redirect_to new_session_path, alert: t("auth.login_required")
   end
 
+  # Cloudflare가 유일한 인바운드(kamal-proxy·터널 구성)이므로 CF-Connecting-IP 헤더를 신뢰한다.
+  # 전제: kamal-proxy 오리진(localhost:<포트>) 직접 노출이 차단된 구성 — 오리진에 직접 접근 가능하면 이 헤더는 위조될 수 있다.
+  def resolved_visitor_ip
+    request.headers["CF-Connecting-IP"].presence || request.remote_ip
+  end
+
   def start_new_session_for(user)
-    user.sessions.create!(ip_address: request.remote_ip, user_agent: request.user_agent).tap do |record|
+    user.sessions.create!(ip_address: resolved_visitor_ip, user_agent: request.user_agent).tap do |record|
       cookies.signed.permanent[:session_id] = { value: record.id, httponly: true }
     end
     resume_session
