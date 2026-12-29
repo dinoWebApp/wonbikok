@@ -9,7 +9,8 @@ module Solapi
   # - 발송: https://solapi.com/developers/api/messages — POST /messages/v4/send-many/detail
   # - 대체발송: https://solapi.com/developers/api/messages-disablesms
   #   알림톡(ATA)은 기본 대체발송 활성 — kakaoOptions.disableSms를 true로 설정하지 않는 한
-  #   발송 실패 시 SMS/LMS로 자동 대체(MSG-002). 단, 대체발송에는 messages.from(사전 등록 발신번호) 필수.
+  #   발송 실패 시 SMS/LMS로 자동 대체(MSG-002). from(사전 등록 발신번호)은 선택 —
+  #   미설정 시 요청에서 from을 빼고, 알림톡 실패 폴백 발신번호는 솔라피가 자동 처리한다(2026-12-29 운영자 확인).
   # 시크릿은 Rails credentials(solapi.api_key / solapi.api_secret)에서만 주입받는다(10.3).
   class Client
     API_BASE = "https://api.solapi.com"
@@ -92,7 +93,7 @@ module Solapi
 
     def build_request_message(m, scheduled_date)
       msg = { "to" => m[:to].to_s.gsub(/[^0-9]/, "") }
-      # 대체발송(MSG-002)에는 사전 등록 발신번호 필수 — 알림톡 실패 시 SMS/LMS 자동 대체
+      # from은 선택 — 미설정 시 필드를 빼고, 알림톡 실패 폴백 발신번호는 솔라피가 자동 처리한다
       msg["from"] = @from if @from.present?
       msg["text"] = m[:text] if m[:text].present?
       msg["subject"] = m[:subject] if m[:subject].present? # LMS 대체발송 시 제목
