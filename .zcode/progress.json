@@ -1,44 +1,43 @@
 {
-  "domain": "referral-sales-staff",
+  "domain": "prd-remaining-parallel-lite",
   "currentPhase": null,
-  "pipelineType": "full",
-  "mode": "normal",
+  "pipelineType": "parallel",
+  "mode": "lite",
   "parallelTasks": [
     {
-      "id": "f7",
+      "id": "t1_a5",
       "files": [
-        "app/controllers/dashboard_controller.rb",
-        "app/views/dashboard/",
-        "app/services/dashboard/",
-        "app/views/students/show.html.erb",
-        "test/**/dashboard*"
+        "app/controllers/admin/cash_receipts_controller.rb",
+        "app/views/admin/cash_receipts/",
+        "config/locales/ko.yml(admin.cash_receipts 섹션 — T1 전용)",
+        "test/**/admin_cash_receipt*"
+      ],
+      "sharedFilesAtIntegration": [
+        "config/routes.rb(admin namespace 결선)"
       ],
       "status": "completed"
     },
     {
-      "id": "f8",
+      "id": "t2_visitor_ip",
       "files": [
-        "app/models/subscription.rb",
-        "app/services/subscriptions/",
-        "app/services/portone/",
-        "app/controllers/subscriptions_controller.rb",
-        "app/views/subscriptions/",
-        "app/controllers/students_controller.rb",
-        "app/controllers/registrations_controller.rb",
-        "test/**/subscription*"
+        "app/controllers/concerns/authentication.rb"
       ],
+      "sharedFilesAtIntegration": [],
       "status": "completed"
     },
     {
-      "id": "admin",
+      "id": "t3_legal_versions",
       "files": [
-        "app/models/admin_user.rb",
-        "app/models/audit_log.rb",
-        "app/controllers/admin/",
-        "app/views/admin/",
-        "app/views/layouts/admin.html.erb",
-        "app/services/admin/",
-        "test/**/admin*"
+        "app/models/legal_document_version.rb",
+        "app/controllers/landing_controller.rb",
+        "app/views/landing/terms.html.erb",
+        "app/views/landing/privacy.html.erb",
+        "app/views/landing/refund.html.erb",
+        "_workspace/parallel/t3_legal_versions/v1_seed_content.md",
+        "test/**/legal_document*"
+      ],
+      "sharedFilesAtIntegration": [
+        "db/migrate/(신규 1)"
       ],
       "status": "completed"
     },
@@ -47,9 +46,7 @@
       "files": [
         "db/migrate/(신규 1)",
         "config/routes.rb",
-        "config/locales/ko.yml",
-        "config/recurring.yml",
-        "app/views/layouts/application.html.erb"
+        "config/locales/ko.yml"
       ],
       "status": "completed"
     }
@@ -58,64 +55,59 @@
     {
       "phase": "0",
       "status": "completed",
-      "note": "컨텍스트 확인 — progress null·git clean·롤오버(_workspace_prev5), 가입/결제/관리자 구조 파악"
+      "note": "컨텍스트 확인 — progress F10 잔재 초기화·_workspace_prev6 이동·credentials(otp_seed) 미커밋 확인·CashReceipt/barobill 기존 구조 파악"
     },
     {
-      "phase": "1",
+      "phase": "1-P",
       "status": "completed",
-      "note": "기획 검토+플랜 — 수수료 15%/12개월 recurring 표준 제안·첫결제 10% 1회·주간 코드 로테이션·휴대폰 인증(SIMULATED)·Sales:: 분리 대시보드, Full 직렬"
+      "note": "병렬 분해·판정 — T1 A5(관리자 발행 대장·재시도·재발행)·T2 방문자 IP(CF-Connecting-IP)·T3 약관 버전 관리(A9 일부) — 파일 소유권 분리·의존 없음·공유 파일(routes·migrate)은 3-S 통합으로 판정, 동시성 상한 3"
     },
     {
-      "phase": "approval",
+      "phase": "3-P",
       "status": "completed",
-      "note": "2차 수정(sales/officer 이중 역할)·3차 수정(첫결제 20% 할인) 후 최종 승인"
+      "note": "developer-lite 3개 병렬 완료 — T1 관리자 cash_receipts(라우트 미결선)·T2 IP 보정·T3 약관 버전 모델+뷰, 소유권 대조 위반 0"
     },
     {
-      "phase": "2",
+      "phase": "3-S",
       "status": "completed",
-      "note": "PRD v2.8 — 7장 F10 절·22장 REF-001~007·14장 F10 확정 블록, 02_prd_update.md"
-    },
-    {
-      "phase": "3",
-      "status": "completed",
-      "note": "developer — F10 전 범위(마이그레이션 1회·모델/서비스 6종·가입 인증·할인·수수료 원장·Admin/Sales) — 588 runs 0 실패(+98)"
+      "note": "통합 완료 — admin cash_receipts 라우트 결선·legal_document_versions 마이그레이션+시드 3건·db:migrate 성공·count=3·latest_for 동작 확인"
     },
     {
       "phase": "4",
       "status": "completed",
-      "note": "오케스트레이터 재검증 — rubocop 198파일 0 / brakeman 0 / 588 runs 0 실패"
+      "note": "게이트 — rubocop 206파일 0·brakeman XSS 3건(Medium) 발견 → sanitize 화이트리스트 헬퍼로 완화 후 0 경고·테스트 596 0 실패"
     },
     {
       "phase": "5",
       "status": "completed",
-      "note": "reviewer CHANGES_REQUESTED — B-1(Sales 로그인 폼 파라미터 불일치·/sales 접근 불능)+W5, REF 12항목 중 11 PASS"
+      "note": "reviewer-lite CHANGES_REQUESTED — CRITICAL 1(needs_info 재시도 C6 우회)·WARNING 4(조회실패 재큐 주석·N+1·CF헤더 전제 주석·테스트 누락). 05_review.md 기록, 지적 1~4 Phase 6 수정, 5은 7-P로"
     },
     {
       "phase": "6",
       "status": "completed",
-      "note": "B-1(폼 scope 1줄+계약 테스트)+W1(deliver 트랜잭션 밖)+W2(뷰 쿼리 이관)+W3(includes)+W4(restrict) — 590 runs 0 실패"
+      "note": "지적 1~4 수정 완료 — needs_info 선분기(resolve_identity_num!→pending 확인, 실패 422)·3000 분기 mark_processing! 반환값 검사·조회실패 주석·includes(:tenant)·CF헤더 주석 보강. 06_fixes.md"
     },
     {
-      "phase": "5",
+      "phase": "7-P",
       "status": "completed",
-      "note": "2차 재검증 APPROVED(루프 1회차) — B-1 실증 해소·W4건 확인·REF 방어 무변경"
+      "note": "tester-lite 3개 병렬 — T1 관리자 cash_receipts 14건(needs_info 선분기·CR-003 선행·ADM-001 가드 등 리뷰 지적 전부 커버)·T2 IP 2건·T3 약관 버전 10건 — 모두 0 실패, 바로빌·솔라피 실호출 0"
     },
     {
-      "phase": "7",
+      "phase": "7-S",
       "status": "completed",
-      "note": "tester — REF-002 롤백 재적용·REF-006 만료 통합 보강, REF-001~007 매핑 누락 0, 592 runs 0 실패"
+      "note": "전체 게이트 — 622 runs 0 실패(신규 26건 포함)·rubocop 210파일 0·brakeman 0 경고"
     },
     {
       "phase": "8",
       "status": "completed",
-      "note": "부트 정상·/registration/new·/sales/session/new 200(B-1 실동작 확인)·/sales·/admin/sales_staffs 302·오류 0건(1차 1건은 검증자 경로 오휴)"
+      "note": "실행 검증 — 부트 정상(잔존 pid 정리)·/·/terms·/privacy·/refund 200·/admin/cash_receipts 302 가드·에러 0건"
     },
     {
       "phase": "9",
       "status": "completed",
-      "note": "AGENTS.md 진행 표+도메인 표 REF 행·memory(f10-referral-system)·완료 보고 — 커밋 대기"
+      "note": "완료 보고 — AGENTS 진행 표 갱신(A5·IP·약관 버전 행)·progress 리셋·커밋/배포는 사용자 지시 대기(otp_seed credentials·하네스 파일 미커밋 별도)"
     }
   ],
-  "awaitingApprovalPlan": "_workspace/01_plan.md",
-  "lastUpdated": "2026-11-19T15:20:00+09:00"
+  "awaitingApprovalPlan": "채팅 플랜 보고 + AskUserQuestion multiSelect",
+  "lastUpdated": "2026-12-29T15:40:00+09:00"
 }

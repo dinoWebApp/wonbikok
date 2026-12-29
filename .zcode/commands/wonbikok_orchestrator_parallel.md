@@ -1,6 +1,6 @@
 ---
-description: 원비콕 개발 하네스 실행 — 병렬 배치 모드 (메인 GLM-5.3)
-model: "account:zai-individual-coding-plan/GLM-5.3"
+description: 원비콕 개발 하네스 실행 — 병렬 배치 모드 (메인 GLM-5.4)
+model: "account:zai-individual-coding-plan/GLM-5.4"
 skills: wonbikok-orchestrator
 ---
 

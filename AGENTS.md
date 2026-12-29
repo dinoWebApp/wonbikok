@@ -123,7 +123,7 @@ bin/kamal deploy          # 프로덕션 배포 (git-deploy 스킬 절차 경유
 **목표:** PRD 비즈니스 규칙과 AGENTS.md 아키텍처를 준수하는 코드의 구현·리뷰·테스트를 자동화한다.
 
 **진입점:** 아래에 해당하는 모든 요청은 오케스트레이터 명령어로 실행한다:
-- 일반 모드: `/wonbikok_orchestrator {요청}` — 메인 GLM-5.3 + 일반 프로필(wonbikok-developer/reviewer/tester)
+- 일반 모드: `/wonbikok_orchestrator {요청}` — 메인 GLM-5.4 + 일반 프로필(wonbikok-developer/reviewer/tester)
 - 절약 모드: `/wonbikok_orchestrator_lite {요청}` — 메인 GLM-5.3-Flash + lite 프로필(-developer-lite/-reviewer-lite/-tester-lite)
 - 병렬 배치: `/wonbikok_orchestrator_parallel {태스크 목록}` / `/wonbikok_orchestrator_parallel_lite` — 서로 독립된 여러 작업 일괄 처리. 구현·테스트 작성만 fan-out, 문서·통합·게이트는 직렬(HARNESS_CONVENTION §6.14). 순차 의존 작업·단일 공유 파일 중심 작업은 일반/절약 모드 사용
 - 대상: 기능 구현, 코드 수정, 리팩터링, 버그 수정, 코드 리뷰, 테스트 작성, 디버깅, 마이그레이션, 모델/컨트롤러/뷰 설계, 비즈니스 로직 검증, 외부 연동(포트원·바로빌·솔라피) 구현
@@ -135,7 +135,7 @@ bin/kamal deploy          # 프로덕션 배포 (git-deploy 스킬 절차 경유
 
 **배포:** "git 배포", "커밋", "푸시", "배포", "push", "kamal 배포" 요청 시 `$wonbikok-git-deploy` 스킬을 사용하라.
 
-**하네스 구성 요소:** 명령어는 `.zcode/commands/`(일반·절약·병렬 2종 합계 4개), 워크플로우·참조 스킬은 `.zcode/skills/`, 서브에이전트 프로필 6개(일반+lite)는 `.zcode/agents/`, 진행 상태는 `.zcode/progress.json`, 산출물은 `_workspace/`. 적용 버전·예외 요약은 `HARNESS_CONVENTION.md`(v4.2.5), 세부 절은 전역 원본 참조.
+**하네스 구성 요소:** 명령어는 `.zcode/commands/`(일반·절약·병렬 2종 합계 4개), 워크플로우·참조 스킬은 `.zcode/skills/`, 서브에이전트 프로필 6개(일반+lite)는 `.zcode/agents/`, 진행 상태는 `.zcode/progress.json`, 산출물은 `_workspace/`. 적용 버전·예외 요약은 `HARNESS_CONVENTION.md`(v4.2.7), 세부 절은 전역 원본 참조.
 
 **변경 이력:**
 
@@ -147,6 +147,7 @@ bin/kamal deploy          # 프로덕션 배포 (git-deploy 스킬 절차 경유
 | 2026-11-13 | §6.13 승인 게이트 `AskUserQuestion` 선택 질의 방식 전환(텍스트 폴백 유지) — 명령어 4종·오케스트레이터 스킬(하드 룰 1·✋ 게이트·병렬 승인)·AGENTS.md | 전체 | HARNESS_CONVENTION v4.2.0 동기화 |
 | 2026-11-24 | 일반 모드 Reviewer 모델 GLM-5.3 → GLM-5.4 상향 — `wonbikok-reviewer` frontmatter `model`만 변경(§1.4·§9.2) | wonbikok-reviewer | HARNESS_CONVENTION v4.2.1 동기화 |
 | 2026-12-03 | `Fast/Standard/Full` 체계 통일·`HARNESS_CONVENTION.md` 1페이지 요약화·`PRD.md` 부분 읽기·Developer 단위 테스트 범위·Reviewer `APPROVED`/`CHANGES_REQUESTED`·2회 실패 1차 메인 진단 Circuit Breaker·`effort` 1회 실측·Phase 9 새 세션 안내·§6.14.5 워크트리 되돌림/테스트 파일 금지 반영 | 전체 | HARNESS_CONVENTION v4.2.5 동기화 |
+| 2026-12-21 | 일반·병렬 명령어 메인 모델 GLM-5.3 → GLM-5.4 상향(§1.4·§9.2) + Phase 9 새 세션 고정 안내 → 조건부 권고 완화(§6.10) — 명령어 2종·오케스트레이터 스킬·규약 요약본·AGENTS.md | 전체 | HARNESS_CONVENTION v4.2.6·v4.2.7 동기화 |
 
 ## 구현 진행 상황 (로드맵)
 
@@ -161,6 +162,7 @@ PRD.md 18장 로드맵 기준. W1·W2 완료(2026-10-20/21).
 | 추가 | **F10 영업 직원·오피서 추천 시스템** (2026-11-19 추가 기능 — sales 20%/12개월 캡·officer 15%/무기한·첫 결제 20% 할인·휴대폰 알림톡 인증·REF-001~007) | ✅ 완료 (2026-11-19, 리뷰 루프 1회 APPROVED·테스트 592건 통과·부트 검증 통과·PRD v2.8) |
 | 병행 | 랜딩페이지(13장) 신규 제작 + 전체 퍼블리싱 리디자인(16장) — uibowl 레퍼런스 기반, 반응형 | ✅ 완료 (2026-11-04, 리뷰 CRITICAL 1·WARNING 4 수정 반영·테스트 174건 통과·실행검증 통과) |
 | 병행 | 전체 퍼블리싱 재구성 v2 — 웜 오렌지 에디토리얼(PRD 16.1 v2.4, uibowl 2차 조사: 클래스101 주 레퍼런스) | ✅ 완료 (2026-11-04, 리뷰 APPROVED·테스트 170건 통과·실행검증 통과) |
+| 추가 | **PRD 잔여 — A5 현금영수증 발행 관리(관리자)·방문자 IP 보정(CF-Connecting-IP)·약관·정책 버전 관리(A9 일부, LegalDocumentVersion)** (2026-12-29 병렬 배치·절약) | ✅ 완료 (2026-12-29, 리뷰 CHANGES_REQUESTED 5건 수정 반영·테스트 622건 통과·부트 검증 통과·운영 미배포) |
 
 **병렬 배치 후보 조합** (HARNESS_CONVENTION §6.14.11 — 힌트용이며 실행 판정은 Phase 1-P의 3조건이 우선):
 

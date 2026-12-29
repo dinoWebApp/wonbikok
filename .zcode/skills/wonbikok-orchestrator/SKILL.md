@@ -25,12 +25,12 @@ description: 원비콕 개발 오케스트레이터. 신규 기능 구현, 코�
 5. **경로 불변**: `.zcode/progress.json`, `_workspace/` 위치 변경 금지.
 6. **Rule ID 필수**: 비즈니스 로직 구현·리뷰·테스트 지시에는 PRD.md 22장의 Rule ID를 반드시 포함·인용한다.
 7. **품질 게이트 & 정적 검증 선행·로그 절단**: 커밋 전 `bin/rubocop`(0 에러) + `bin/brakeman`(0 경고) + `bin/rails test`(통과). 테스트에서 포트원·바로빌·솔라피 실호출 금지. 빌드·린트·단위 테스트는 **Developer 단계에서 먼저 통과**시킨 뒤 Reviewer를 호출한다. 검증 실행 시 성공 로그 전문을 출력·기록하지 않고 **통과/실패 건수와 실패 스택 핵심(30~50줄 이내)**만 확인·기록한다.
-8. **상태 기록 & 새 세션 전환 고정 안내**: `Standard`·`Full`에서 서브에이전트 결과 수신 직후 첫 도구 호출로 `.zcode/progress.json`과 세션 todo를 세트 갱신한다(다음 스폰·검증보다 먼저). **Phase 9 완료 보고 마지막에 `.zcode/progress.json` 리셋 완료와 함께 `"다음 작업은 새 세션(⌘N)에서 시작하세요"`를 고정 문구로 출력**한다.
+8. **상태 기록 & 세션 전환 조건부 권고**: `Standard`·`Full`에서 서브에이전트 결과 수신 직후 첫 도구 호출로 `.zcode/progress.json`과 세션 todo를 세트 갱신한다(다음 스폰·검증보다 먼저). **Phase 9 완료 보고에는 `.zcode/progress.json` 리셋을 포함하고, 세션 누적이 커진 경우(컨텍스트 압축 발생·장시간·다수 턴·Full 규모 완료 직후)에만 새 세션(⌘N) 전환을 한 줄 권고**한다 — Fast·Standard 소규모 연속 작업은 같은 세션에서 진행해도 무방하다.
 9. **위임 실측 (`effort` 최초 1회)**: 모델 I/O 로그 기반 실측은 **최초 구성 또는 모델/`thoughtLevel` 변경 직후 1회만** 수행해 `_workspace/00_delegation_log.md`에 기록하고, 정상 확인 이후의 일상 작업에서는 반복 실측·로그 기록을 생략한다.
    ```bash
    grep -o '"effort":"[a-z]*"' ~/.zcode/cli/rollout/model-io-sess_subagent_agent_*.jsonl | sort | uniq -c
    ```
-   정의한 `thoughtLevel`과 다르면 frontmatter `model`이 탈락한 것이다(bare 이름 금지). 불일치 시 자동 재위임하지 않고 기록 후 최종 보고에 명시한다. (※ v4.2.1 `wonbikok-reviewer` GLM-5.4 상향분은 다음 리뷰 Phase에서 1회 실측 후 생략 전환.)
+   정의한 `thoughtLevel`과 다르면 frontmatter `model`이 탈락한 것이다(bare 이름 금지). 불일치 시 자동 재위임하지 않고 기록 후 최종 보고에 명시한다. (※ GLM-5.4 미실측 변경분 — v4.2.1 `wonbikok-reviewer`·v4.2.6 일반/병렬 메인 — 은 다음 해당 스폰에서 1회 실측 후 생략 전환.)
 
 ## 프로필 선택 (모드별 유일한 분기점)
 
@@ -160,7 +160,7 @@ Standard에서는 통합·엣지케이스 검증이 필요하거나 Developer �
 2. AGENTS.md 구현 진행 상황 표 갱신(해당 시).
 3. `.zcode/progress.json` 리셋(`currentPhase: null`).
 4. Git 커밋은 `$wonbikok-git-deploy` 스킬 절차(품질 게이트 + 사용자 확인)로 수행함을 안내.
-5. **새 세션 전환 고정 안내**: 보고 마지막에 반드시 `"다음 작업은 새 세션(⌘N)에서 시작하세요"`를 출력한다.
+5. **세션 전환 조건부 권고**: 세션 누적이 커진 경우(컨텍스트 압축 발생·장시간·다수 턴·Full 규모 완료 직후)에만 새 세션 전환을 한 줄 권고한다. Fast·Standard 소규모 연속 작업은 같은 세션에서 계속 진행한다.
 
 ## 데이터 흐름
 
