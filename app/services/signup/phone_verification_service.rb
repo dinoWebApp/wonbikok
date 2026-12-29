@@ -97,13 +97,13 @@ module Signup
           return
         end
 
-        config = Rails.application.config_for(:solapi)
+        config = Solapi.config
         message = {
           to: verification.phone_number, # 복호화(deterministic 암호화 컬럼 — TEN-003)
           text: I18n.t("signup_verification.sms_text", code: code),
           kakao_options: {
-            pf_id: config.dig(:kakao, :pf_id),
-            template_id: config.dig(:kakao, :templates, :signup_verification),
+            pf_id: config[:pf_id],
+            template_id: config.dig(:template_ids, :signup_verification),
             variables: { "인증번호" => code }
           }
         }
@@ -117,7 +117,7 @@ module Signup
       end
 
       def simulated?
-        config = Rails.application.config_for(:solapi)
+        config = Solapi.config
         config[:api_key].blank? || config[:api_secret].blank?
       rescue StandardError
         true

@@ -12,13 +12,13 @@ module Solapi
     class << self
       # invoice_notice 메시지 해시(Solapi::Client#send_messages 입력 형식)
       def invoice_notice(invoice:, tenant:, to:, template_id: nil, pf_id: nil)
-        config = Rails.application.config_for(:solapi)
+        config = Solapi.config
         new(
           invoice:,
           tenant:,
           template_type: :invoice_notice,
-          template_id: template_id.presence || config.dig(:kakao, :templates, :invoice_notice),
-          pf_id: pf_id.presence || config.dig(:kakao, :pf_id)
+          template_id: template_id.presence || config.dig(:template_ids, :invoice_notice),
+          pf_id: pf_id.presence || config[:pf_id]
         )
       end
 
@@ -26,13 +26,13 @@ module Solapi
       # 문구: 원장 커스텀 문구 우선, 없으면 톤(부드러움/표준/공식) 기본 템플릿.
       # MSG-005: 원장상호·원장전화를 본문에 포함해 발신자 표기를 원장 기준으로 유지.
       def reminder(invoice:, tenant:, template_type:, to:, template_id: nil, pf_id: nil)
-        config = Rails.application.config_for(:solapi)
+        config = Solapi.config
         new(
           invoice:,
           tenant:,
           template_type:,
-          template_id: template_id.presence || config.dig(:kakao, :templates, template_type),
-          pf_id: pf_id.presence || config.dig(:kakao, :pf_id)
+          template_id: template_id.presence || config.dig(:template_ids, template_type),
+          pf_id: pf_id.presence || config[:pf_id]
         )
       end
     end

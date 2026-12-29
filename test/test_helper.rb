@@ -87,3 +87,9 @@ module ActionDispatch
     end
   end
 end
+
+# ── 솔라피 외부 실호출 원천 차단 (외부 실호출 금지 규칙) ──
+# credentials에 solapi 키가 있어도 테스트 환경에서는 설정을 비워
+# SIMULATED·대체문자 경로만 남긴다. 설정 경로 자체를 검증하는 테스트는
+# 해당 테스트 안에서 define_singleton_method로 재정의한다(기존 from_credentials 스텁 패턴과 동일).
+Solapi.define_singleton_method(:config) { {} }

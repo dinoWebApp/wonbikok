@@ -68,7 +68,7 @@ class MessageSendJob < ApplicationJob
   def simulated?(log)
     return true if log.tenant.practice?
 
-    config = Rails.application.config_for(:solapi)
+    config = Solapi.config
     config[:api_key].blank? || config[:api_secret].blank?
   rescue StandardError
     true

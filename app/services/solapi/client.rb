@@ -12,6 +12,7 @@ module Solapi
   #   발송 실패 시 SMS/LMS로 자동 대체(MSG-002). from(사전 등록 발신번호)은 선택 —
   #   미설정 시 요청에서 from을 빼고, 알림톡 실패 폴백 발신번호는 솔라피가 자동 처리한다(2026-12-29 운영자 확인).
   # 시크릿은 Rails credentials(solapi.api_key / solapi.api_secret)에서만 주입받는다(10.3).
+  # 읽기 경로는 Solapi.config — 정의는 저장소 루트의 app/services/solapi.rb(네임스페이스 루트 파일).
   class Client
     API_BASE = "https://api.solapi.com"
     SEND_PATH = "/messages/v4/send-many/detail"
@@ -44,15 +45,15 @@ module Solapi
     end
 
     def self.from_credentials
-      config = Rails.application.config_for(:solapi)
+      config = Solapi.config
 
       new(
         api_key: config[:api_key],
         api_secret: config[:api_secret],
-        from: config[:from]
+        from: config[:sender_number]
       )
     rescue StandardError
-      raise ConfigError, "solapi credentials 미설정(api_key/api_secret/from)"
+      raise ConfigError, "solapi credentials 미설정(api_key/api_secret)"
     end
 
     def configured?
